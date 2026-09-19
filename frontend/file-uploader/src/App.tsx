@@ -22,7 +22,9 @@ interface LayoutProps {
 
 const AppLayout: React.FC<LayoutProps> = ({ children, color, setColor }) => {
   const { isLoggedIn } = useAuth();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth >= 1024
+  );
   const isDark = color === "black";
 
   return (
@@ -42,6 +44,7 @@ const AppLayout: React.FC<LayoutProps> = ({ children, color, setColor }) => {
           setColor={setColor}
           onMenuClick={() => setSidebarOpen(!sidebarOpen)}
           showMenuBtn={isLoggedIn}
+          sidebarOpen={sidebarOpen}
         />
       </div>
 
@@ -51,8 +54,8 @@ const AppLayout: React.FC<LayoutProps> = ({ children, color, setColor }) => {
         {isLoggedIn && (
           <>
             <aside
-              className={`fixed top-16 left-0 h-[calc(100vh-4rem)] border-r transition-all duration-300 ease-in-out z-40
-              ${sidebarOpen ? "w-64" : "w-20"
+              className={`fixed top-16 bottom-0 left-0 border-r transition-all duration-300 ease-in-out z-40
+              ${sidebarOpen ? "translate-x-0 w-[min(18rem,85vw)] lg:w-72" : "-translate-x-full lg:translate-x-0 lg:w-20"
                 } ${isDark
                   ? "bg-gradient-to-b from-slate-900 to-slate-950 border-slate-800"
                   : "bg-gradient-to-b from-gray-100 to-white border-gray-200"
@@ -79,17 +82,14 @@ const AppLayout: React.FC<LayoutProps> = ({ children, color, setColor }) => {
         <main
           className={`flex-1 overflow-y-auto transition-all duration-300 p-6 ${isLoggedIn
             ? sidebarOpen
-              ? "lg:ml-64 ml-20"
-              : "ml-20"
+              ? "lg:ml-72"
+              : "lg:ml-20"
             : "ml-0"
-            }`}
+            } p-3 sm:p-4 lg:p-6 min-w-0`}
         >
           {children}
         </main>
       </div>
-      <div> {/* ✅ AI Chat Box only after login */}
-        {isLoggedIn && <AIChatBox />}   </div>
-      {/* ✅ AI Chat Box only after login */}
       {isLoggedIn && <AIChatBox />}
     </div>
   );

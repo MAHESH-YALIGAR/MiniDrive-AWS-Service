@@ -1,56 +1,24 @@
-import React from "react";
-import {
-  Disclosure,
-  DisclosureButton,
-  DisclosurePanel,
-  Menu,
-  MenuButton,
-  MenuItem,
-  MenuItems,
-} from "@headlessui/react";
-import { useNavigate, NavLink } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import {
-  Cloud,
-  LogOut,
-  LogIn,
-  Upload,
-  FolderOpen,
-  Share2,
-  Settings,
-  ChartBar,
-} from "lucide-react";
-import axios from "axios";
+import { Cloud, LogIn } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
-function classNames(...classes: string[]) {
-  return classes.filter(Boolean).join(" ");
+interface NavbarProps {
+  color?: string;
+  setColor?: (color: string) => void;
+  onMenuClick?: () => void;
+  showMenuBtn?: boolean;
+  sidebarOpen?: boolean;
 }
 
-export default function Navbar() {
+export default function Navbar({ onMenuClick, showMenuBtn = false, sidebarOpen = false }: NavbarProps) {
   const navigate = useNavigate();
-  const { isLoggedIn, user, logout } = useAuth();
-
-  const handleLogout = async () => {
-    logout();
-    try {
-      const backendApi = import.meta.env.VITE_BACKEND_API;
-      await axios.post(`${backendApi}/api/Auth/logout`);
-    } catch (err) {
-      console.error("Logout error:", err);
-    }
-    navigate("/");
-  };
+  const { isLoggedIn } = useAuth();
 
   return (
-    <Disclosure
-      as="nav"
-      className="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-md border-b border-gray-200"
-    >
-      {({ open }) => (
-        <>
+    <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-md border-b border-gray-200">
           <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="flex h-16 items-center justify-between">
+              <div className="flex min-h-16 items-center justify-between gap-3 py-2">
               {/* Logo and Brand */}
               <div
                 onClick={() => navigate("/")}
@@ -60,18 +28,18 @@ export default function Navbar() {
                 <div className="bg-gradient-to-br from-cyan-600 to-blue-700 p-3 rounded-xl shadow-lg transition-transform group-hover:scale-110">
                   <Cloud className="h-7 w-7 text-white" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h1 className="text-2xl font-extrabold bg-gradient-to-r from-cyan-700 to-blue-700 bg-clip-text text-transparent select-text">
                     Mini Drive
                   </h1>
-                  <p className="text-xxl text-pink-500 -mt-1 select-text">
+                  <p className="hidden text-xs text-pink-500 -mt-1 select-text sm:block">
                     Secure S3 Cloud Storage
                   </p>
                 </div>
               </div>
 
               {/* Desktop Navigation Links */}
-              <div className="hidden sm:flex items-center space-x-8">
+              <div className="hidden lg:flex items-center space-x-8">
                 {isLoggedIn ? (
                   <>
                     {/* <NavLink
@@ -212,7 +180,7 @@ export default function Navbar() {
               ) : (
                 <button
                   onClick={() => navigate("/singuplogin")}
-                  className="flex items-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:scale-105 transition-transform select-none"
+                  className="flex items-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-700 text-white px-3 py-2 sm:px-5 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold shadow-md hover:scale-105 transition-transform select-none"
                   aria-label="Sign In"
                 >
                   <LogIn className="w-5 h-5" />
@@ -222,19 +190,16 @@ export default function Navbar() {
            
               {/* </div>  */}
 
-              {/* Mobile menu button */}
-              {/* <div className="flex sm:hidden">
-                <DisclosureButton
-                  aria-label={open ? "Close menu" : "Open menu"}
-                  className="inline-flex items-center justify-center rounded-md p-2 text-gray-600 hover:bg-gray-100 transition"
+              {showMenuBtn && (
+                <button
+                  type="button"
+                  onClick={onMenuClick}
+                  aria-label={sidebarOpen ? "Close navigation" : "Open navigation"}
+                  className="inline-flex items-center justify-center rounded-lg p-2 text-gray-700 hover:bg-gray-100 transition lg:hidden"
                 >
-                  {open ? (
-                    <XMarkIcon className="block h-6 w-6" />
-                  ) : (
-                    <Bars3Icon className="block h-6 w-6" />
-                  )}
-                </DisclosureButton>
-              </div> */}
+                  {sidebarOpen ? <XMarkIcon className="h-6 w-6" /> : <Bars3Icon className="h-6 w-6" />}
+                </button>
+              )}
             </div>
           </div>
 
@@ -292,8 +257,6 @@ export default function Navbar() {
               </div>
             )}
           </DisclosurePanel> */}
-        </>
-      )}
-    </Disclosure>
+    </nav>
   );
 }

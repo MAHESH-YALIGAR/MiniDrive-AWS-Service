@@ -1,27 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Cloud, FileUp, Share2, Trash2, Settings, ChevronLeft, ChevronRight, Sun, Moon } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import {
   LogOut,
   LogIn,
-  Upload,
-  FolderOpen,
-  ChartBar,
   Video,
   Folder,
 } from "lucide-react";
-import {
-  Disclosure,
-  DisclosureButton,
-  DisclosurePanel,
-  Menu,
-  MenuButton,
-  MenuItem,
-  MenuItems,
-} from "@headlessui/react";
 
 interface StorageData {
   used: number;
@@ -42,7 +29,7 @@ export default function Sidebar({ isDark: propIsDark = true, isOpen: propIsOpen 
 
   const navigate = useNavigate();
   const [isDark, setIsDark] = useState(propIsDark);
-  const [isOpen, setIsOpen] = useState(propIsOpen);
+  const isOpen = propIsOpen;
   const [activeItem, setActiveItem] = useState("My Files");
   // Initialize with total: 5 to avoid division by zero
   const [storageData, setStorageData] = useState<StorageData>({ used: 0, total: 5, usedMB: 0 });
@@ -176,15 +163,12 @@ export default function Sidebar({ isDark: propIsDark = true, isOpen: propIsOpen 
   }, []);
 
   const handleToggle = () => {
-    setIsOpen(!isOpen);
     onToggle?.();
   };
 
   return (
     <aside
-      className={`${isOpen ? "w-72" : "w-20"
-        } transition-all duration-300 flex flex-col h-full ${isDark ? "bg-gradient-to-b from-slate-900 to-slate-950 border-slate-800" : "bg-gradient-to-b from-slate-100 to-slate-50 border-slate-200"
-        } border-r`}
+      className="w-full transition-all duration-300 flex flex-col h-full overflow-hidden"
     >
       {/* Header with Theme Toggle */}
       <div
