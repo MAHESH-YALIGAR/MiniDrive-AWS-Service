@@ -25,11 +25,13 @@ jobs:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          CORS_ORIGIN: ${{ secrets.CORS_ORIGIN }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: DOCKER_USERNAME,DOCKER_PASSWORD,MONGODB_URI
+          envs: DOCKER_USERNAME,DOCKER_PASSWORD,MONGODB_URI,EC2_HOST,CORS_ORIGIN
           script_stop: true
           script: |
             set -e
@@ -38,11 +40,20 @@ jobs:
             printf '%s' "$DOCKER_PASSWORD" | sudo docker login \
               -u "$DOCKER_USERNAME" --password-stdin
 
-            echo "Preparing application environment..."
+            echo "Preparing environment..."
             sudo mkdir -p /opt/minidrive
-            sudo sh -c 'umask 077; printf "MONGODB_URI=%s\n" "$1" > /opt/minidrive/.env' _ "$MONGODB_URI"
 
-            echo "Pulling latest Docker images..."
+            if [ -z "$CORS_ORIGIN" ]; then
+              CORS_ORIGIN="http://$EC2_HOST"
+            fi
+
+            sudo sh -c 'umask 077; printf "MONGO_URI=%s\nCORS_ORIGIN=%s\n" "$1" "$2" > /opt/minidrive/.env' _ "$MONGODB_URI" "$CORS_ORIGIN"
+
+            echo "Creating Docker network..."
+            sudo docker network inspect minidrive-network >/dev/null 2>&1 || \
+              sudo docker network create minidrive-network
+
+            echo "Pulling Docker images..."
             sudo docker pull "$DOCKER_USERNAME/minidrive-backend:latest"
             sudo docker pull "$DOCKER_USERNAME/minidrive-frontend:latest"
 
@@ -53,14 +64,15 @@ jobs:
             echo "Starting backend..."
             sudo docker run -d \
               --name minidrive-backend-container \
+              --network minidrive-network \
               --restart unless-stopped \
               --env-file /opt/minidrive/.env \
-              -p 8000:8000 \
               "$DOCKER_USERNAME/minidrive-backend:latest"
 
             echo "Starting frontend..."
             sudo docker run -d \
               --name minidrive-frontend-container \
+              --network minidrive-network \
               --restart unless-stopped \
               -p 80:80 \
               "$DOCKER_USERNAME/minidrive-frontend:latest"

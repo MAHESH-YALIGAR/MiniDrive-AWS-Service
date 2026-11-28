@@ -17,10 +17,10 @@ const app = express();
 // ✅ Cookie parser must come before routes
 app.use(cookieParser());
 
-// ✅ CORS configuration (don’t call app.use(cors()) again below)
+// ✅ CORS configuration
 app.use(cors({
-  origin: "https://minidrive-aws-frontend.onrender.com", // ⚠️ remove trailing slash
-  credentials: true, // ✅ allow cookies from frontend
+  origin: process.env.CORS_ORIGIN || "http://localhost:5173",
+  credentials: true,
 }));
 
 // ✅ JSON parsers
@@ -28,7 +28,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ✅ MongoDB connection
-const MONGO_URI = process.env.MONGO_URI;
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
 mongoose.connect(MONGO_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
