@@ -49,21 +49,9 @@ previews are shown for images and videos.
 
 📂 3. Managing Folders
 
-You can organize your files by creating folders and subfolders.
+Upload folders from the Upload page to keep their folder structure. Open My Folders to browse the uploaded folder tree and its files.
 
-With folders, you can:
-
-Create new folders
-
-Create nested folders inside existing folders
-
-Upload files into specific folders
-
-Open and navigate inside folders
-
-View folder contents easily
-
-This helps keep your files neat and organized.
+The current website does not provide a way to share an entire folder. Share individual files instead.
 
 🗑️ 4. Deleting Files (Trash Bin)
 
@@ -93,17 +81,15 @@ So you don’t need to organize them again — MiniDrive remembers where the fil
 
 📤 6. Sharing Files
 
-You can share files with anyone using a unique share link.
+You can share an individual file with another registered MiniDrive user:
 
-To share a file:
+1. Open My Files & Photos.
+2. Click the share button for the file.
+3. Search for and select the recipient's account email.
+4. Click Share.
+5. The recipient can find the file under Shared with Me.
 
-Click the share button
-
-A special link will be generated
-
-Send the link to your friend or colleague
-
-They can open the link and view or download the file (if you allow).
+Sharing a whole folder is not currently supported. Share files individually instead. The website does not currently offer public, unrestricted folder-sharing links.
 
 📥 7. Downloading Files
 
@@ -149,19 +135,7 @@ Images and videos also show a preview when possible.
 
 🤖 10. MiniDrive AI Assistant (Optional Feature)
 
-MiniDrive includes a friendly AI Assistant that can help you with:
-
-Understanding how to use the app
-
-Finding files faster
-
-Explaining features
-
-Guiding you through problems
-
-Helping you organize files
-
-It acts like your personal support within the app.
+MiniDrive's help assistant can explain the website's supported features and provide step-by-step usage guidance. It cannot access or manage a user's files.
 
 📌 11. Helpful Tips
 
@@ -171,7 +145,7 @@ If your folder takes time to appear, wait a few seconds — it is being organize
 
 You can drag, navigate, and expand folders easily
 
-Use sharing links to send files securely
+Share individual files with registered MiniDrive users; whole-folder sharing is not supported
 
 Keep your login details safe
 

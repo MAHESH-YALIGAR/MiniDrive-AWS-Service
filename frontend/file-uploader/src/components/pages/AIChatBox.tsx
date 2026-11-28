@@ -25,7 +25,7 @@ interface ResizeState {
 }
 
 interface ApiResponse {
-  reply: string;
+  answer?: string;
   success?: boolean;
   error?: string;
 }
@@ -112,20 +112,24 @@ useEffect(() => {
         body: JSON.stringify({ message }),
       });
 
-      if (!response.ok) {
-        throw new Error(`API Error: ${response.statusText}`);
-      }
-
       const data: ApiResponse = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || `AI help request failed (HTTP ${response.status}).`);
+      }
 
       if (data.success === false || data.error) {
         throw new Error(data.error || "Failed to get response");
       }
 
+      if (!data.answer?.trim()) {
+        throw new Error("The AI help service returned an empty answer.");
+      }
+
       setChat((prevChat) => [
         ...prevChat,
         { role: "user", text: message },
-        { role: "ai", text: data.reply || "No response received" },
+        { role: "ai", text: data.answer },
       ]);
 
       setMessage("");
@@ -310,7 +314,7 @@ useEffect(() => {
             onMouseDown={handleHeaderMouseDown}
           >
             <h2 className="font-bold text-lg flex items-center gap-2">
-              📚 AI Study Assistant
+              📚 MiniDrive Help Assistant
             </h2>
             <div className="flex gap-2">
               <button
@@ -334,7 +338,11 @@ useEffect(() => {
           <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
             {chat.length === 0 && (
               <div className="flex items-center justify-center h-full text-gray-500">
-                <p className="text-center">👋 Start a conversation!</p>
+                <p className="text-center">
+                  👋 Ask how to use MiniDrive, upload files, or share a file.
+                  <br />
+                  You can also ask whether a whole folder can be shared.
+                </p>
               </div>
             )}
             {chat.map((c, i) => (
@@ -371,7 +379,7 @@ useEffect(() => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="💡 Ask me anything..."
+              placeholder="💡 Ask how to use MiniDrive..."
               disabled={loading}
               className="flex-1 text-black border border-gray-300 px-4 py-2 rounded-lg text-sm 
                 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent
