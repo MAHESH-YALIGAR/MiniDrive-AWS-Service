@@ -31,7 +31,8 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: DOCKER_USERNAME,DOCKER_PASSWORD,MONGODB_URI,EC2_HOST,CORS_ORIGIN
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          envs: DOCKER_USERNAME,DOCKER_PASSWORD,MONGODB_URI,EC2_HOST,CORS_ORIGIN,JWT_SECRET
           script_stop: true
           script: |
             set -e
