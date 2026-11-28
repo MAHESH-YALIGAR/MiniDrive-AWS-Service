@@ -28,15 +28,24 @@ jobs:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           CORS_ORIGIN: ${{ secrets.CORS_ORIGIN }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
+          AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
 
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: DOCKER_USERNAME,DOCKER_PASSWORD,MONGODB_URI,EC2_HOST,CORS_ORIGIN,JWT_SECRET
+          envs: DOCKER_USERNAME,DOCKER_PASSWORD,MONGODB_URI,EC2_HOST,CORS_ORIGIN,JWT_SECRET,S3_BUCKET_NAME,AWS_REGION,AWS_ACCESS_KEY,AWS_SECRET_KEY
           script_stop: true
           script: |
             set -e
+
+            : "${S3_BUCKET_NAME:?Set GitHub Actions secret S3_BUCKET_NAME}"
+            : "${AWS_REGION:?Set GitHub Actions secret AWS_REGION}"
+            : "${AWS_ACCESS_KEY:?Set GitHub Actions secret AWS_ACCESS_KEY}"
+            : "${AWS_SECRET_KEY:?Set GitHub Actions secret AWS_SECRET_KEY}"
 
             echo "Logging in to Docker Hub..."
             printf '%s' "$DOCKER_PASSWORD" | sudo docker login \
@@ -49,7 +58,7 @@ jobs:
               CORS_ORIGIN="http://$EC2_HOST"
             fi
 
-            sudo sh -c 'umask 077; printf "MONGO_URI=%s\nCORS_ORIGIN=%s\nJWT_SECRET=%s\n" "$1" "$2" "$3" > /opt/minidrive/.env' _ "$MONGODB_URI" "$CORS_ORIGIN" "$JWT_SECRET"
+            sudo sh -c 'umask 077; printf "MONGO_URI=%s\nCORS_ORIGIN=%s\nJWT_SECRET=%s\nS3_BUCKET_NAME=%s\nAWS_BUCKET_NAME=%s\nAWS_REGION=%s\nAWS_ACCESS_KEY=%s\nAWS_SECRET_KEY=%s\n" "$1" "$2" "$3" "$4" "$4" "$5" "$6" "$7" > /opt/minidrive/.env' _ "$MONGODB_URI" "$CORS_ORIGIN" "$JWT_SECRET" "$S3_BUCKET_NAME" "$AWS_REGION" "$AWS_ACCESS_KEY" "$AWS_SECRET_KEY"
 
             echo "Creating Docker network..."
             sudo docker network inspect minidrive-network >/dev/null 2>&1 || \
