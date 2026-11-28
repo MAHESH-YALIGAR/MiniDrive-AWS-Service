@@ -103,7 +103,11 @@ useEffect(() => {
     setError("");
 
     try {
-      const backendApi = import.meta.env.VITE_BACKEND_API;
+      const backendApi = import.meta.env.VITE_BACKEND_API?.trim().replace(/\/+$/, "");
+      if (!backendApi) {
+        throw new Error("The chatbot API URL is not configured in the frontend build.");
+      }
+
       const response = await fetch(`${backendApi}/api/gemini/rag`, {
         method: "POST",
         headers: {
@@ -111,6 +115,12 @@ useEffect(() => {
         },
         body: JSON.stringify({ message }),
       });
+
+      if (!response.headers.get("content-type")?.includes("application/json")) {
+        throw new Error(
+          `The chatbot endpoint returned a non-JSON response (HTTP ${response.status}). Check VITE_BACKEND_API and the deployed /api proxy.`
+        );
+      }
 
       const data: ApiResponse = await response.json();
 
