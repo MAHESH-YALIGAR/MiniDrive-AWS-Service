@@ -122,14 +122,15 @@ useEffect(() => {
         throw new Error(data.error || "Failed to get response");
       }
 
-      if (!data.answer?.trim()) {
+      const answer = data.answer;
+      if (typeof answer !== "string" || !answer.trim()) {
         throw new Error("The AI help service returned an empty answer.");
       }
 
       setChat((prevChat) => [
         ...prevChat,
         { role: "user", text: message },
-        { role: "ai", text: data.answer },
+        { role: "ai", text: answer },
       ]);
 
       setMessage("");
