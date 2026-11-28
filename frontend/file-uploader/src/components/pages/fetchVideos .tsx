@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Play, Trash2, Heart, Download, Share2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Play, Trash2, Download, Share2 } from "lucide-react";
 import axios from "axios";
 
 // interface Video {
@@ -407,7 +407,7 @@ const VideoGallery = () => {
     const token = localStorage.getItem("token");
     setDeleting(key);
     try {
-      const res = await axios.post(
+      await axios.post(
         `${API_BASE}/getfiles/move-to-trash`,
         { key },
         { headers: { Authorization: `Bearer ${token}` } }
@@ -546,9 +546,10 @@ const VideoGallery = () => {
                       onClick={() => 
                       handleDownload(video.id)
                       }
+                      disabled={downloading === video.id}
                       className="flex-1 flex items-center justify-center py-2 bg-blue-500/30 text-blue-300 hover:bg-blue-500/50 rounded transition"
                     >
-                      <Download size={16} />
+                      {downloading === video.id ? "..." : <Download size={16} />}
                     </button>
 
                     <button
@@ -562,9 +563,10 @@ const VideoGallery = () => {
                       onClick={() => {
                        handleDelete(video.id)
                       }}
+                      disabled={deleting === video.id}
                       className="flex-1 flex items-center justify-center py-2 bg-red-500/30 text-red-300 hover:bg-red-500/50 rounded transition"
                     >
-                      <Trash2 size={16} />
+                      {deleting === video.id ? "..." : <Trash2 size={16} />}
                     </button>
                   </div>
                 </div>
@@ -583,7 +585,7 @@ const VideoGallery = () => {
           <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             <video src={selectedVideo.url} controls autoPlay className="w-full rounded-lg" />
             <div className="mt-4 bg-white/10 backdrop-blur-md p-4 rounded-lg border border-white/20">
-              <h2 className="text-white text-xl font-semibold">{selectedVideo.title}</h2>
+              <h2 className="text-white text-xl font-semibold">{selectedVideo.fileName}</h2>
               <p className="text-blue-200 text-sm mt-2">
                 {selectedVideo.size} • {selectedVideo.uploadedAt}
               </p>

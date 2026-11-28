@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Mail, Lock, User, Eye, EyeOff, Upload, AlertCircle, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, Upload, ArrowRight } from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -38,7 +38,7 @@ export default function AuthPages() {
 
     try {
       const backendApi = import.meta.env.VITE_BACKEND_API;
-      const response = await axios.post(`${backendApi}/api/Auth/register`, {
+      await axios.post(`${backendApi}/api/Auth/register`, {
         name: name,
         email: email,
         password: password

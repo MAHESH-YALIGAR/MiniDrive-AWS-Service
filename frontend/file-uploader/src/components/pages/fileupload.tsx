@@ -1,5 +1,6 @@
-import React, { useState, ChangeEvent } from "react";
-import { Upload, FileText, Image as ImageIcon, Trash2, Folder, Video, X, File as FileIcon } from "lucide-react";
+import React, { useState } from "react";
+import type { ChangeEvent } from "react";
+import { FileText, Image as ImageIcon, Trash2, Folder, Video, X, File as FileIcon } from "lucide-react";
 import axios from "axios"
 
 interface UploadedFile {

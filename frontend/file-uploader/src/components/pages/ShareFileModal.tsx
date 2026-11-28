@@ -1,4 +1,5 @@
-import React, { useEffect, useState, ChangeEvent } from "react";
+import React, { useEffect, useState } from "react";
+import type { ChangeEvent } from "react";
 import { Search, Send, X } from "lucide-react";
 
 interface FileData {
@@ -16,8 +17,8 @@ interface ShareFileModalProps {
   onClose: () => void;
 }
 
-const ShareFileModal: React.FC<ShareFileModalProps> = () => {
-    const [emails, setEmails] = useState<UserEmail[]>([]);
+const ShareFileModal: React.FC<ShareFileModalProps> = ({ file, onClose }) => {
+  const [emails, setEmails] = useState<UserEmail[]>([]);
   const [filteredEmails, setFilteredEmails] = useState<UserEmail[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedEmail, setSelectedEmail] = useState("");

@@ -147,7 +147,11 @@ const RecentlyUploaded: React.FC = () => {
                   <div className="relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-200 hover:border-indigo-400 h-full flex flex-col">
                     
                     {/* Hover Overlay Gradient */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-indigo-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-t from-indigo-500/5 via-transparent to-transparent ${
+                        hoveredFile === file.key ? "opacity-100" : "opacity-0"
+                      } group-hover:opacity-100 transition-opacity duration-300 pointer-events-none`}
+                    />
 
                     {/* File Preview Section */}
                     <div className="relative h-32 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center overflow-hidden">
@@ -215,7 +219,8 @@ const RecentlyUploaded: React.FC = () => {
                           <Eye size={16} />
                           <span>Open</span>
                         </a>
-                        {/* <button
+                        <button
+                          type="button"
                           className={`py-2.5 px-3 rounded-lg transition-all duration-300 ${
                             copiedFile === file.key
                               ? "bg-green-500 text-white"
@@ -225,7 +230,7 @@ const RecentlyUploaded: React.FC = () => {
                           onClick={() => handleCopyLink(file.url, file.key)}
                         >
                           <Share2 size={16} />
-                        </button> */}
+                        </button>
                       </div>
                     </div>
                   </div>

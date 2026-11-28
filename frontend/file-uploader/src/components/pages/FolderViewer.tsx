@@ -28,6 +28,23 @@ interface FolderNode {
   key?: string;
 }
 
+interface FolderTreeFile {
+  name: string;
+  size: number;
+  key: string;
+  mimeType?: string;
+}
+
+interface FolderTreeNode {
+  files?: Array<FolderTreeFile | string>;
+  [key: string]: FolderTreeNode | Array<FolderTreeFile | string> | undefined;
+}
+
+interface FolderResponse {
+  success: boolean;
+  folderTree: Record<string, FolderTreeNode>;
+}
+
 const FolderViewer: React.FC = () => {
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
@@ -64,7 +81,7 @@ const FolderViewer: React.FC = () => {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const data = await response.json();
+      const data: FolderResponse = await response.json();
 
       if (data.success && data.folderTree) {
         const folderArray = convertFolderObjectToArray(data.folderTree);
@@ -82,13 +99,17 @@ const FolderViewer: React.FC = () => {
   };
 
   // Download file
-  const handleDownload = async (file: any) => {
+  const handleDownload = async (file: FolderNode) => {
     console.log("the url for the download is ", file);
     try {
       const token = localStorage.getItem("token");
       if (!token) {
         alert("Not authenticated. Please login.");
         return;
+      }
+
+      if (!file.key) {
+        throw new Error("File key is missing");
       }
 
       const backendApi = import.meta.env.VITE_BACKEND_API;
@@ -123,7 +144,7 @@ const FolderViewer: React.FC = () => {
   };
 
   // ✅ FIXED: Delete file and refresh automatically
-  const handleDelete = async (file: any) => {
+  const handleDelete = async (file: FolderNode) => {
     try {
       const token = localStorage.getItem("token");
 
@@ -155,14 +176,14 @@ const FolderViewer: React.FC = () => {
     }
   };
 
-  const convertFolderObjectToArray = (folderObj: any): FolderNode[] => {
+  const convertFolderObjectToArray = (folderObj: Record<string, FolderTreeNode>): FolderNode[] => {
     return Object.entries(folderObj).map(([key, value]) => {
       const children: FolderNode[] = [];
       const files: FolderNode[] = [];
 
       Object.entries(value).forEach(([childKey, childValue]) => {
         if (childKey === "files" && Array.isArray(childValue)) {
-          childValue.forEach((file: any) => {
+          childValue.forEach((file) => {
             if (typeof file === "string") {
               files.push({
                 name: file,
@@ -181,7 +202,7 @@ const FolderViewer: React.FC = () => {
               });
             }
           });
-        } else if (typeof childValue === "object") {
+        } else if (childValue && typeof childValue === "object" && !Array.isArray(childValue)) {
           children.push(...convertFolderObjectToArray({ [childKey]: childValue }));
         }
       });
@@ -206,23 +227,23 @@ const FolderViewer: React.FC = () => {
     return count;
   };
 
-  const calculateStatsFromTree = (folderObj: any) => {
+  const calculateStatsFromTree = (folderObj: Record<string, FolderTreeNode>) => {
     let totalSize = 0;
     let totalFiles = 0;
     let totalFolders = 0;
 
-    const recurse = (node: any) => {
+    const recurse = (node: FolderTreeNode) => {
       totalFolders++;
       if (node.files && Array.isArray(node.files)) {
         totalFiles += node.files.length;
-        node.files.forEach((file: any) => {
-          if (typeof file === "object") {
+        node.files.forEach((file) => {
+          if (typeof file !== "string") {
             totalSize += file.size || 0;
           }
         });
       }
       Object.entries(node).forEach(([key, val]) => {
-        if (key !== "files" && typeof val === "object") {
+        if (key !== "files" && val && !Array.isArray(val)) {
           recurse(val);
         }
       });
@@ -250,6 +271,16 @@ const FolderViewer: React.FC = () => {
       newSet.add(path);
     }
     setExpandedFolders(newSet);
+
+    setSelectedItems((currentItems) => {
+      const nextItems = new Set(currentItems);
+      if (nextItems.has(path)) {
+        nextItems.delete(path);
+      } else {
+        nextItems.add(path);
+      }
+      return nextItems;
+    });
   };
 
   const getFileIcon = (mimeType?: string, name?: string) => {
@@ -276,7 +307,7 @@ const FolderViewer: React.FC = () => {
     return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
   };
 
-  const renderFolderTree = (items: FolderNode[], path = ""): JSX.Element => (
+  const renderFolderTree = (items: FolderNode[], path = ""): React.JSX.Element => (
     <div className="space-y-2">
       {items.map((item, index) => {
         const itemPath = `${path}/${item.name}`;

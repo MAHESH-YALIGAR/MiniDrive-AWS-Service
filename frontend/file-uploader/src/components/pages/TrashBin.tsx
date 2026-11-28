@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Trash2, RotateCcw, Loader2, CheckCircle, AlertCircle, X } from "lucide-react";
+import { Trash2, RotateCcw, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 
 interface TrashFile {
-  _id?: string;
-  id?: string;
-  key?: string;
+  key: string;
   name: string;
   size: number;
-  deletedAt: string;
-  fileUrl: string;
+  lastModified: string;
+  url: string;
 }
 
 interface Toast {
@@ -63,7 +61,7 @@ const TrashBin: React.FC = () => {
       });
 
       const data = await res.json();
-      const files = Array.isArray(data) ? data : data.files;
+      const files = data.files;
       console.log("Fetched trash files:", files);
       setTrashFiles(files || []);
     } catch (err) {
@@ -189,7 +187,7 @@ const TrashBin: React.FC = () => {
   }
 
   function formatFileSize(bytes?: number | null): string {
-    if (bytes === undefined || bytes === null || isNaN(bytes as any)) return "Unknown size";
+    if (bytes === undefined || bytes === null || Number.isNaN(bytes)) return "Unknown size";
     if (bytes === 0) return "0 Bytes";
     const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
     const i = Math.floor(Math.log(bytes) / Math.log(1024));
@@ -257,11 +255,11 @@ const TrashBin: React.FC = () => {
         ) : (
           <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {trashFiles.map((file) => {
-              const fileId = file._id || file.id || file.key;
+              const fileId = file.key;
               const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(file.name);
               const isVideo = /\.(mp4|mov|avi|webm)$/i.test(file.name);
               const daysPassed = Math.floor(
-                (Date.now() - new Date(file.deletedAt)) / (1000 * 60 * 60 * 24)
+                (Date.now() - new Date(file.lastModified).getTime()) / (1000 * 60 * 60 * 24)
               );
               const daysLeft = Math.max(30 - daysPassed, 0);
 

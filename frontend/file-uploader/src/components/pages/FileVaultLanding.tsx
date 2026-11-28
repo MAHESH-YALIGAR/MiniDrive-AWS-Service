@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Cloud, Lock, Zap, Users, ArrowRight, CheckCircle, Shield, Smartphone } from 'lucide-react';
+import { useState } from 'react';
+import { Cloud, Zap, ArrowRight, CheckCircle, Shield } from 'lucide-react';
 // import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/clerk-react"
 
 export default function FileVaultLanding() {

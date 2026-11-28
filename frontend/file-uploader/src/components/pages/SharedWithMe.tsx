@@ -153,7 +153,7 @@ const SharedWithMe: React.FC = () => {
     const shareUrl = `${window.location.origin}/shared/${shareId}`;
 
     navigator.clipboard.writeText(shareUrl);
-    addToast("success", `Link copied to clipboard!`);
+    addToast("success", `Link for "${fileName}" copied to clipboard!`);
   };
 
   if (loading) return <p className="text-center text-gray-500">Loading shared files...</p>;

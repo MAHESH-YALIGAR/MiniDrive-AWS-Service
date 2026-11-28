@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import type { ReactNode } from "react";
 import { Cloud, FileUp, Share2, Trash2, Settings } from "lucide-react";
 import { UserIcon } from "@heroicons/react/24/outline";
 
@@ -6,6 +7,7 @@ interface SidebarProps {
   isDark: boolean;
   isOpen: boolean;
   onClose: () => void;
+  children?: ReactNode;
 }
 
 const menuItems = [
@@ -16,7 +18,7 @@ const menuItems = [
   { icon: Settings, label: "Settings", href: "#" },
 ];
 
-export default function Sidebar({ isDark, isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ isDark, isOpen, onClose, children }: SidebarProps) {
   const [activeItem, setActiveItem] = useState("My Files");
 
   return (
@@ -40,6 +42,8 @@ export default function Sidebar({ isDark, isOpen, onClose }: SidebarProps) {
            Mini Drive
           </h2>
         </div>
+
+        {children}
 
         {/* Upload Button */}
         <div className="p-4">

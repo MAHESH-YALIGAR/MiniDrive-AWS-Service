@@ -1,13 +1,13 @@
 
 import axios from 'axios';
 import React, { useEffect, useState } from "react";
-const bucketName = import.meta.env.VITE_AWS_BUCKET;
 
 
 interface FileItem {
   Key: string;
   Size: number;
   LastModified: string;
+  url: string | null;
 }
 
 const formatSize = (bytes: number) =>
@@ -112,36 +112,6 @@ const FileManager: React.FC = () => {
       alert("Failed to download file");
     } finally {
       setDownloading(null);
-    }
-  };
-
-  const handleShare = async (key: string) => {
-    const token = localStorage.getItem("token");
-
-    try {
-      const backendApi = import.meta.env.VITE_BACKEND_API;
-      const res = await axios.post(
-        `${backendApi}/api/presign/download-url`,
-        { key, expires: 3600 * 24 },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const shareUrl = res.data.url;
-
-      if (shareUrl) {
-        await navigator.clipboard.writeText(shareUrl);
-        alert("✅ Share link copied to clipboard!");
-      } else {
-        alert("❌ Failed to generate share link");
-      }
-    } catch (error) {
-      console.error("❌ Share error:", error);
-      alert("Failed to share file");
     }
   };
 
@@ -358,7 +328,7 @@ const FileManager: React.FC = () => {
               );
             })
             // Sort newest first
-            .sort((a, b) => new Date(b.LastModified) - new Date(a.LastModified))
+            .sort((a, b) => new Date(b.LastModified).getTime() - new Date(a.LastModified).getTime())
             .map((file) => (
               <div
                 key={file.Key}
@@ -367,7 +337,7 @@ const FileManager: React.FC = () => {
                 <div className="flex items-center gap-3 flex-1">
 
                   {/* 👇 Show image preview if it's an image */}
-                  {file.Key.toLowerCase().match(/\.(jpg|jpeg|png|gif)$/) ? (
+                  {file.Key.toLowerCase().match(/\.(jpg|jpeg|png|gif)$/) && file.url ? (
                     <img
                       src={file.url} // ✅ Use the full signed URL directly
                       alt={getFileName(file.Key)}
@@ -436,7 +406,7 @@ const FileManager: React.FC = () => {
               <div className="flex items-start justify-between mb-2">
                 {/* <span className="text-3xl">{getFileIcon(file.Key)}</span> */}
                 {/* 👇 Show image preview if it's an image */}
-                {file.Key.toLowerCase().match(/\.(jpg|jpeg|png|gif)$/) ? (
+                {file.Key.toLowerCase().match(/\.(jpg|jpeg|png|gif)$/) && file.url ? (
                   <img
                     src={file.url} // ✅ Use the full signed URL directly
                     alt={getFileName(file.Key)}
