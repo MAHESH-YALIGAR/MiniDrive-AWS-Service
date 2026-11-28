@@ -27,11 +27,12 @@ jobs:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           EC2_HOST: ${{ secrets.EC2_HOST }}
           CORS_ORIGIN: ${{ secrets.CORS_ORIGIN }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          JWT_SECRET: ${{ secrets.JWT_SECRET }}
           envs: DOCKER_USERNAME,DOCKER_PASSWORD,MONGODB_URI,EC2_HOST,CORS_ORIGIN,JWT_SECRET
           script_stop: true
           script: |
@@ -48,7 +49,7 @@ jobs:
               CORS_ORIGIN="http://$EC2_HOST"
             fi
 
-            sudo sh -c 'umask 077; printf "MONGO_URI=%s\nCORS_ORIGIN=%s\n" "$1" "$2" > /opt/minidrive/.env' _ "$MONGODB_URI" "$CORS_ORIGIN"
+            sudo sh -c 'umask 077; printf "MONGO_URI=%s\nCORS_ORIGIN=%s\nJWT_SECRET=%s\n" "$1" "$2" "$3" > /opt/minidrive/.env' _ "$MONGODB_URI" "$CORS_ORIGIN" "$JWT_SECRET"
 
             echo "Creating Docker network..."
             sudo docker network inspect minidrive-network >/dev/null 2>&1 || \
